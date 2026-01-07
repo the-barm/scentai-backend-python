@@ -1,0 +1,27 @@
+services:
+  scentai-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: scentai-backend-python
+    ports:
+      - "8080:8080"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - AI_PROVIDER=openai
+      - OPENAI_MODEL=gpt-4
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080
+      - DEBUG=False
+    restart: unless-stopped
+    networks:
+      - scentai-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+networks:
+  scentai-network:
+    driver: bridge
